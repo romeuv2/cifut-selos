@@ -1,0 +1,63 @@
+# Publica o site no GitHub Pages.
+# Roda sozinho sempre que algo é enviado para o GitHub (por exemplo, uma planilha nova).
+# Também dá para rodar na mão: aba "Actions" > "Publicar o site" > "Run workflow".
+name: Publicar o site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # histórico completo: o script usa para achar a planilha enviada por último
+
+      - name: Instalar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Instalar as bibliotecas
+        run: pip install -r requirements.txt
+
+      - name: Configurar o Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Gerar o site a partir da planilha
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}/
+        run: |
+          python scripts/atualizar.py
+          cat RELATORIO.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Empacotar a pasta site/
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publicar:
+    needs: gerar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4

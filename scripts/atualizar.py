@@ -27,7 +27,7 @@ from cartoes import cartao  # noqa: E402
 
 SITE = RAIZ / "site"
 # Endereço público do site (usado nas prévias do X). Mude aqui se ligar um domínio próprio.
-SITE_URL = os.environ.get("SITE_URL", "https://romeuv2.github.io/cifut-selos/")
+SITE_URL = os.environ.get("SITE_URL", "https://romeuv2.github.io/cifut-selos/").rstrip("/") + "/"
 MENU = [("", "Início"), ("selos/", "Selos"), ("clubes/", "Clubes"), ("placar/", "Placar"), ("sobre/", "Sobre")]
 
 
