@@ -164,3 +164,17 @@ section{margin-top:clamp(32px,5vw,52px)}
   .sugestoes .m{width:36px;height:36px}
   .sugestoes .tag{display:none}
 }
+
+/* ---------- páginas de jogador e clube ---------- */
+.ficha{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:center;padding-top:clamp(4px,2vw,16px)}
+.ficha h1{font-size:clamp(44px,8vw,80px);overflow-wrap:anywhere}
+.sobre-t{margin:0 0 6px;color:var(--am);font-weight:700;font-size:15px}
+.contagem{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.contagem .tag{font-size:14px;padding:4px 12px 4px 10px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.atalhos-solto{margin-top:0}
+section .busca{max-width:720px}
+@media (max-width:600px){
+  .ficha{grid-template-columns:minmax(0,1fr);justify-items:start}
+  .ficha .m-xg{width:150px;height:150px}
+}

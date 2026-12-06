@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_pecas.html" import medalha, tag, linha_do_tempo, busca_curta, copiar with context %}
+{% block conteudo %}
+<div class="ficha">
+  {{ medalha(j.selo, "m-xg") }}
+  <div>
+    <p class="sobre-t">Jogador</p>
+    <h1>{{ j.nome }}</h1>
+    <p class="sub">{{ j.n }} {{ "selo" if j.n == 1 else "selos" }} da CifutBR{% if j.anos[0] != j.anos[1] %}, de {{ j.anos[0] }} a {{ j.anos[1] }}{% else %} em {{ j.anos[0] }}{% endif %}.</p>
+    <div class="contagem">{% for nv, q in j.contagem %}<span class="tag s-{{ nv }}">{{ q }} {{ niveis[nv][3] }}</span>{% endfor %}</div>
+    <div class="acoes">{{ copiar() }}</div>
+  </div>
+</div>
+
+<section>
+  <h2>Todos os selos</h2>
+  <div class="painel">{{ linha_do_tempo(posts, r) }}</div>
+</section>
+
+<section>
+  <h2>Clubes ligados a {{ j.nome }}</h2>
+  <div class="atalhos atalhos-solto">{% for nome, s in j.clubes %}<a href="{{ r }}clube/{{ s }}/">{{ nome }}</a>{% endfor %}</div>
+</section>
+
+<section>
+  <h2>Buscar outro jogador</h2>
+  {{ busca_curta(r) }}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ r }}assets/busca.js?v={{ versao }}" defer></script>{% endblock %}

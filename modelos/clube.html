@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_pecas.html" import medalha, tag, linha_do_tempo, busca_curta, copiar with context %}
+{% block conteudo %}
+<div class="ficha">
+  {{ medalha(c.selo, "m-xg") }}
+  <div>
+    <p class="sobre-t">Clube</p>
+    <h1>{{ c.nome }}</h1>
+    <p class="sub">{{ c.n }} {{ "selo" if c.n == 1 else "selos" }} da CifutBR: {{ chegando|length }} em jogadores chegando ao clube e {{ saindo|length }} em jogadores saindo.</p>
+    <div class="contagem">{% for nv, q in c.contagem %}<span class="tag s-{{ nv }}">{{ q }} {{ niveis[nv][3] }}</span>{% endfor %}</div>
+    <div class="acoes">
+      {% if chegando %}<a class="btn" href="#chegando">Chegando ({{ chegando|length }})</a>{% endif %}
+      {% if saindo %}<a class="btn" href="#saindo">Saindo ({{ saindo|length }})</a>{% endif %}
+      {{ copiar() }}
+    </div>
+  </div>
+</div>
+
+{% if chegando %}
+<section id="chegando">
+  <h2>Chegando ao {{ c.nome }}</h2>
+  <div class="painel">{{ linha_do_tempo(chegando, r, true) }}</div>
+</section>
+{% endif %}
+{% if saindo %}
+<section id="saindo">
+  <h2>Saindo do {{ c.nome }}</h2>
+  <div class="painel">{{ linha_do_tempo(saindo, r, true) }}</div>
+</section>
+{% endif %}
+
+<section>
+  <h2>Buscar jogador ou clube</h2>
+  {{ busca_curta(r) }}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ r }}assets/busca.js?v={{ versao }}" defer></script>{% endblock %}

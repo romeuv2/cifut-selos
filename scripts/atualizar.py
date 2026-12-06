@@ -12,6 +12,7 @@ O que ele faz:
 """
 import itertools
 import json
+import os
 import shutil
 import sys
 from collections import Counter
@@ -22,8 +23,11 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dados import carrega, ORDEM_SELOS  # noqa: E402
 from medalhas import NIVEIS, ORDEM, sprite  # noqa: E402
+from cartoes import cartao  # noqa: E402
 
 SITE = RAIZ / "site"
+# Endereço público do site (usado nas prévias do X). Mude aqui se ligar um domínio próprio.
+SITE_URL = os.environ.get("SITE_URL", "https://romeuv2.github.io/cifut-selos/")
 MENU = [("", "Início"), ("selos/", "Selos"), ("clubes/", "Clubes"), ("placar/", "Placar"), ("sobre/", "Sobre")]
 
 
@@ -35,7 +39,7 @@ def prepara_modelos(registros):
     env.filters["groupby_janela"] = lambda posts: [
         (k, list(g)) for k, g in itertools.groupby(posts, key=lambda p: (p["ano"], p["janela"]))]
     agora = datetime.now()
-    env.globals.update(niveis=NIVEIS, ordem=ORDEM, menu=MENU, sprite=sprite(),
+    env.globals.update(niveis=NIVEIS, ordem=ORDEM, menu=MENU, sprite=sprite(), site_url=SITE_URL, imagem=None,
                        atualizado=agora.strftime("%d/%m/%Y"), versao=agora.strftime("%Y%m%d%H%M"))
     return env
 
@@ -77,6 +81,62 @@ def resumo_clubes(registros):
     return list(clu.values())
 
 
+def contagem_de(posts):
+    """[(nivel, quantidade)] na ordem dos selos, só os que aparecem."""
+    c = Counter(p["selo"] for p in posts)
+    return [(nv, c[nv]) for nv in ORDEM + ["indefinido"] if c.get(nv)]
+
+
+def melhor(posts):
+    return min((p["selo"] for p in posts), key=lambda nv: ORDEM.index(nv) if nv in ORDEM else 99)
+
+
+def plural(n, um, varios):
+    return f"{n} {um if n == 1 else varios}"
+
+
+def gera_jogadores(env, registros):
+    por_jogador = {}
+    for r in registros:
+        por_jogador.setdefault(r["jogador_slug"], []).append(r)
+    for slug_j, posts in por_jogador.items():
+        ultimo = posts[-1]
+        clubes = []
+        for p in posts:
+            for par in list(zip(p["origem"].split("/"), p["origem_slugs"])) + [(p["destino"], p["destino_slug"])]:
+                if par[1] and par not in clubes:
+                    clubes.append(par)
+        anos = [p["ano"] for p in posts if p["ano"]]
+        j = {"nome": ultimo["jogador"], "slug": slug_j, "n": len(posts), "selo": melhor(posts),
+             "contagem": contagem_de(posts), "clubes": clubes, "anos": (min(anos), max(anos))}
+        rota = f'{ultimo["origem"]} → {ultimo["destino"]}'
+        janela = f'{ultimo["janela"]}ª janela de {ultimo["ano"]}'
+        descricao = (f'{plural(j["n"], "selo", "selos")} da CifutBR. Último: {NIVEIS[ultimo["selo"]][3]}, '
+                     f'{rota} ({janela}).')
+        caminho = f"jogador/{slug_j}/"
+        cartao(SITE / caminho / "previa.jpg", j["nome"], f'{plural(j["n"], "selo", "selos")} da CifutBR',
+               f"Último: {rota} ({janela})", j["selo"], j["contagem"])
+        pagina(env, "jogador.html", caminho, titulo=j["nome"], descricao=descricao,
+               imagem=caminho + "previa.jpg", j=j, posts=posts)
+    return len(por_jogador)
+
+
+def gera_clubes(env, registros, clubes):
+    for c in clubes:
+        chegando = [r for r in registros if r["destino_slug"] == c["slug"]]
+        saindo = [r for r in registros if c["slug"] in r["origem_slugs"]]
+        todos = [r for r in registros if r in chegando or r in saindo]
+        c = dict(c, n=len(todos), selo=melhor(todos), contagem=contagem_de(todos))
+        caminho = f'clube/{c["slug"]}/'
+        resumo = f'{len(chegando)} chegando, {len(saindo)} saindo'
+        descricao = f'{plural(c["n"], "selo", "selos")} da CifutBR ligados ao {c["nome"]}: {resumo}.'
+        cartao(SITE / caminho / "previa.jpg", c["nome"], f'{plural(c["n"], "selo", "selos")} da CifutBR',
+               resumo.capitalize(), c["selo"], c["contagem"])
+        pagina(env, "clube.html", caminho, titulo=c["nome"], descricao=descricao,
+               imagem=caminho + "previa.jpg", c=c, chegando=list(reversed(chegando)), saindo=list(reversed(saindo)))
+    return len(clubes)
+
+
 def gera_paginas(registros):
     env = prepara_modelos(registros)
     jogadores = resumo_jogadores(registros)
@@ -92,11 +152,17 @@ def gera_paginas(registros):
     contagem = Counter(r["selo"] for r in registros)
     anos = [r["ano"] for r in registros if r["ano"]]
     recentes = list(reversed(registros[-12:]))
-    pagina(env, "inicio.html", "", titulo="Selo CifutBR",
+    cartao(SITE / "previa.jpg", "Selo CifutBR", f"{len(registros)} selos para {len(jogadores)} jogadores",
+           "Busque um jogador e veja todos os selos", "diamante", contagem_de(registros))
+    pagina(env, "inicio.html", "", titulo="Selo CifutBR", imagem="previa.jpg",
            descricao="Busque um jogador e veja todos os selos da CifutBR: contratações, rumores e recomendações.",
            mais_selos=sorted(jogadores, key=lambda j: (-j["n"], j["nome"]))[:8],
            contagem=contagem, total=len(registros), n_jogadores=len(jogadores),
            primeiro_ano=min(anos), ultimo_ano=max(anos), recentes=recentes)
+
+    nj = gera_jogadores(env, registros)
+    nc = gera_clubes(env, registros, clubes)
+    print(f"  {nj} páginas de jogador e {nc} páginas de clube (com imagem de prévia)")
 
     # guia visual (etapa 2) - página de teste
     exemplo = [dict(r) for r in registros if r["jogador_slug"] == "arthur"]

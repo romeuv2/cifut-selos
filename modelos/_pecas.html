@@ -40,3 +40,19 @@
 {% endfor %}
 </div>
 {%- endmacro %}
+
+{# Busca menor, para as páginas de jogador e clube #}
+{% macro busca_curta(r) -%}
+<form class="busca" id="busca" role="search" data-raiz="{{ r }}" autocomplete="off">
+  <label class="vh" for="q">Buscar jogador ou clube</label>
+  <input id="q" type="search" placeholder="Nome do jogador ou do clube…" role="combobox"
+         aria-autocomplete="list" aria-expanded="false" aria-controls="sugestoes" enterkeyhint="search">
+  <ul class="sugestoes" id="sugestoes" role="listbox" hidden></ul>
+  <p class="busca-aviso" id="busca-aviso" aria-live="polite"></p>
+</form>
+{%- endmacro %}
+
+{# Botão que copia o link da página (para colar no X) #}
+{% macro copiar() -%}
+<button class="btn pri" type="button" data-copiar>Copiar link</button>
+{%- endmacro %}
