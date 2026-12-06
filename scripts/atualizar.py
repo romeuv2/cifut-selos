@@ -183,6 +183,10 @@ def escreve_relatorio(registros, rel):
          f"- Clubes diferentes: {len({s for r in registros for s in r['origem_slugs'] + [r['destino_slug']] if s})}",
          f"- Coluna \"Link do post\": {'encontrada' if rel['tem_coluna_post'] else 'ainda não existe (opcional)'}\n"]
 
+    if rel["outras_planilhas"]:
+        L.append(f"> ⚠ Há outras planilhas na pasta que foram ignoradas: {', '.join(rel['outras_planilhas'])}. "
+                 "Usei a enviada por último. Pode apagar as antigas.\n")
+
     cont = Counter(r["selo"] for r in registros)
     L.append("## Selos\n")
     L += [f"- {s}: {cont.get(s, 0)}" for s in ORDEM_SELOS + ["indefinido"] if cont.get(s) or s != "indefinido"]

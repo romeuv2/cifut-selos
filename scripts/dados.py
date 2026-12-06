@@ -55,14 +55,27 @@ def slug(texto):
 
 # ---------- leitura (Excel ou CSV) ----------
 
+def _quando(arquivo):
+    """Momento em que o arquivo foi enviado ao GitHub (ou modificado, se não estiver no git)."""
+    import subprocess
+    try:
+        r = subprocess.run(["git", "log", "-1", "--format=%ct", "--", arquivo.name],
+                           cwd=arquivo.parent, capture_output=True, text=True, timeout=20)
+        if r.stdout.strip():
+            return int(r.stdout.strip())
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return int(arquivo.stat().st_mtime)
+
+
 def acha_planilha(pasta):
-    """Procura a planilha na pasta. Prefere .xlsx; aceita .csv."""
+    """Procura a planilha na pasta (.xlsx ou .csv). Se houver mais de uma, usa a enviada por último."""
     pasta = Path(pasta)
-    for padrao in ("*.xlsx", "*.csv"):
-        arquivos = sorted(p for p in pasta.glob(padrao) if not p.name.startswith("~$"))
-        if arquivos:
-            return arquivos[0]
-    raise SystemExit(f"Nenhuma planilha (.xlsx ou .csv) encontrada em {pasta}/")
+    arquivos = [p for p in pasta.iterdir()
+                if p.suffix.lower() in (".xlsx", ".csv") and p.name != "correcoes.csv" and not p.name.startswith("~$")]
+    if not arquivos:
+        raise SystemExit(f"Nenhuma planilha (.xlsx ou .csv) encontrada em {pasta}/")
+    return max(arquivos, key=lambda p: (_quando(p), p.suffix.lower() == ".xlsx", p.name))
 
 
 def le_linhas(arquivo):
@@ -277,6 +290,8 @@ def carrega(pasta_planilha):
 
     relatorio = {
         "arquivo": arquivo.name,
+        "outras_planilhas": sorted(p.name for p in pasta.iterdir()
+                                   if p.suffix.lower() in (".xlsx", ".csv") and p.name not in ("correcoes.csv", arquivo.name)),
         "linhas_vazias": vazias,
         "total": len(registros),
         "juntados_jogadores": juntados_j,
