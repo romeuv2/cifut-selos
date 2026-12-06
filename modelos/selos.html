@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>Todos os selos</h1>
+<p class="sub">Os {{ total }} selos da CifutBR. Filtre por selo, time, ano e janela. O link da página guarda os filtros, então dá para compartilhar.</p>
+
+<form class="filtros painel" id="filtros" autocomplete="off">
+  <div class="f-linha">
+    <label class="campo campo-largo"><span>Jogador</span><input name="q" id="f-q" type="search" placeholder="Nome do jogador"></label>
+    <label class="campo campo-largo"><span>Time (chegando ou saindo)</span>
+      <select name="time" id="f-time"><option value="">Todos os times</option>
+        {% for c in clubes_alfa %}<option value="{{ c.slug }}">{{ c.nome }}</option>{% endfor %}
+      </select></label>
+  </div>
+  <div class="f-linha">
+    <label class="campo"><span>Ano</span><select name="ano" id="f-ano"><option value="">Todos</option>{% for a in anos %}<option>{{ a }}</option>{% endfor %}</select></label>
+    <label class="campo"><span>Janela</span><select name="janela" id="f-janela"><option value="">Todas</option><option value="1">1ª janela</option><option value="2">2ª janela</option></select></label>
+    <label class="campo"><span>Ordem</span><select name="ordem" id="f-ordem"><option value="recentes">Novos</option><option value="antigos">Antigos</option></select></label>
+  </div>
+  <fieldset class="f-selos"><legend>Selo</legend>
+    {% for n in ordem %}<button type="button" class="chip-selo s-{{ n }}" data-selo="{{ n }}" aria-pressed="false"><svg class="m" aria-hidden="true"><use href="#m-{{ n }}"/></svg>{{ niveis[n][3] }}</button>{% endfor %}
+  </fieldset>
+  <div class="f-rodape"><p id="info" class="info" aria-live="polite"></p><button type="button" class="btn" id="limpar" hidden>Limpar filtros</button></div>
+</form>
+
+<section class="resultado">
+  <div class="painel" id="lista"><p class="vazio">Carregando os selos…</p></div>
+  <button type="button" class="btn mais" id="mais" hidden>Mostrar mais</button>
+</section>
+<noscript><p class="vazio">Esta lista precisa de JavaScript. Use a busca da página inicial.</p></noscript>
+{% endblock %}
+{% block scripts %}<script src="{{ r }}assets/selos.js?v={{ versao }}" defer></script>{% endblock %}

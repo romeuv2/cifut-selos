@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_pecas.html" import medalha, linha_do_tempo with context %}
+{% block conteudo %}
+<h1>Placar geral</h1>
+<p class="sub">{{ total }} selos dados para {{ n_jogadores }} jogadores e {{ n_clubes }} clubes, de {{ anos[0] }} a {{ anos[-1] }}.</p>
+
+<section>
+  <h2>Selos de cada tipo</h2>
+  <ul class="barras">
+    {% for nv, q in contagem %}
+    <li class="s-{{ nv }}">{{ medalha(nv) }}<span class="b-nome">{{ niveis[nv][3] }}</span>
+      <span class="b-trilho"><i style="width:{{ (q / maior * 100)|round(1) }}%"></i></span>
+      <b>{{ q }}</b><small>{{ (q / total * 100)|round|int }}%</small></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h2>Por janela</h2>
+  <div class="scroll painel painel-tabela">
+    <table class="tabela">
+      <thead><tr><th>Janela</th>{% for nv in ordem %}<th title="{{ niveis[nv][3] }}"><svg class="m" role="img" aria-label="{{ niveis[nv][3] }}"><use href="#m-{{ nv }}"/></svg></th>{% endfor %}<th>Total</th></tr></thead>
+      <tbody>
+      {% for linha in por_janela %}
+        <tr><th>{{ linha.ano }} · {{ linha.janela }}ª</th>{% for nv in ordem %}<td>{{ linha[nv] or "–" }}</td>{% endfor %}<td><b>{{ linha.total }}</b></td></tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><th>Total</th>{% for nv, q in contagem_completa %}<td>{{ q or "–" }}</td>{% endfor %}<td><b>{{ total }}</b></td></tr></tfoot>
+    </table>
+  </div>
+</section>
+
+<div class="duas">
+<section>
+  <h2>Clubes com mais selos de chegada</h2>
+  <ul class="ranking">
+    {% for c in top_destinos %}
+    <li><a href="{{ r }}clube/{{ c.slug }}/">{{ c.nome }}</a>
+      <span class="pilha" style="width:{{ (c.chegando / top_destinos[0].chegando * 100)|round(1) }}%">{% for nv, q in c.contagem_chegando %}<i class="s-{{ nv }}" style="flex:{{ q }}" title="{{ q }} {{ niveis[nv][3] }}"></i>{% endfor %}</span>
+      <b>{{ c.chegando }}</b></li>
+    {% endfor %}
+  </ul>
+</section>
+<section>
+  <h2>Jogadores com mais selos</h2>
+  <ul class="ranking">
+    {% for j in top_jogadores %}
+    <li><a href="{{ r }}jogador/{{ j.slug }}/">{{ j.nome }}</a>
+      <span class="pilha" style="width:{{ (j.n / top_jogadores[0].n * 100)|round(1) }}%">{% for nv, q in j.contagem %}<i class="s-{{ nv }}" style="flex:{{ q }}" title="{{ q }} {{ niveis[nv][3] }}"></i>{% endfor %}</span>
+      <b>{{ j.n }}</b></li>
+    {% endfor %}
+  </ul>
+</section>
+</div>
+
+<section>
+  <h2>Todos os Diamantes</h2>
+  <p class="sub">As {{ diamantes|length }} contratações e rumores que a CifutBR marcou como excelentes e bombásticos.</p>
+  <div class="painel" style="margin-top:14px">{{ linha_do_tempo(diamantes, r, true) }}</div>
+</section>
+{% endblock %}

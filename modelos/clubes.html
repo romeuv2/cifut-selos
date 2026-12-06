@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<h1>Clubes</h1>
+<p class="sub">{{ clubes|length }} clubes que aparecem nos selos da CifutBR, do que tem mais selos para o que tem menos.</p>
+
+<div class="busca busca-local">
+  <label class="vh" for="fc">Filtrar clubes</label>
+  <input id="fc" type="search" placeholder="Filtrar clubes…" autocomplete="off">
+</div>
+<p class="info" id="fc-info" aria-live="polite"></p>
+
+<ul class="clubes" id="lista-clubes">
+{% for c in clubes %}
+  <li data-nome="{{ c.chave }}"><a href="{{ r }}clube/{{ c.slug }}/">
+    <b>{{ c.nome }}</b>
+    <span class="mini-barra" aria-hidden="true">{% for nv, q in c.contagem %}<i class="s-{{ nv }}" style="flex:{{ q }}"></i>{% endfor %}</span>
+    <small>{{ c.n }} {{ "selo" if c.n == 1 else "selos" }} · {{ c.chegando }} chegando · {{ c.saindo }} saindo</small>
+  </a></li>
+{% endfor %}
+</ul>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+  const input = document.getElementById("fc"), itens = [...document.querySelectorAll("#lista-clubes li")], info = document.getElementById("fc-info");
+  const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  input.addEventListener("input", () => {
+    const q = norm(input.value); let n = 0;
+    for (const li of itens) { const ok = !q || li.dataset.nome.includes(q); li.hidden = !ok; n += ok; }
+    info.textContent = q ? (n ? `${n} ${n === 1 ? "clube" : "clubes"}` : "Nenhum clube com esse nome.") : "";
+  });
+}
+</script>
+{% endblock %}

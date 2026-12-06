@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_pecas.html" import medalha with context %}
+{% block conteudo %}
+<h1>Sobre os selos</h1>
+<p class="sub">A <a href="https://x.com/CifutBR">@CifutBR</a> avalia contratações, rumores e recomendações de jogadores no X e dá um selo para cada uma. Este site reúne todos esses selos num lugar só.</p>
+
+<section>
+  <h2>O que cada selo significa</h2>
+  <ul class="legenda legenda-longa">
+    {% for n in ordem %}<li class="s-{{ n }}">{{ medalha(n, "m-g") }}<b>{{ niveis[n][3] }}</b><span>{{ explicacao[n] }}</span></li>{% endfor %}
+  </ul>
+</section>
+
+<section class="texto">
+  <h2>Como ler o site</h2>
+  <p>Cada selo é um post. O mesmo jogador pode aparecer várias vezes: um rumor com o Botafogo e outro com o Santos, por exemplo, são dois selos diferentes.</p>
+  <p><b>Origem → destino</b> mostra de onde o jogador sairia e para onde iria. <b>Janela</b> é a janela de transferências: a 1ª é a do começo do ano, a 2ª a do meio do ano.</p>
+  <p>Cada jogador e cada clube tem uma página própria com link para compartilhar. Quando o post no X tiver link, aparece o botão <b>Ver post</b>.</p>
+  <p class="nota">Dados atualizados em {{ atualizado }}.</p>
+</section>
+{% endblock %}

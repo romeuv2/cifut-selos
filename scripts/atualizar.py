@@ -137,6 +137,69 @@ def gera_clubes(env, registros, clubes):
     return len(clubes)
 
 
+EXPLICACAO = {
+    "diamante": "Contratação excelente e bombástica, com muita repercussão.",
+    "ouro": "Contratação excelente.",
+    "prata": "Contratação boa.",
+    "bronze": "Contratação regular.",
+    "cifut": "Recebeu o Selo CifutBR, sem nível definido (usado nos primeiros posts de 2025).",
+    "sem": "Contratação desnecessária.",
+}
+
+
+def gera_extras(env, registros, jogadores, clubes, contagem, anos):
+    """Páginas Selos, Clubes, Placar, Sobre e a de 'não encontrado'."""
+    from dados import chave
+    total = len(registros)
+    anos_lista = sorted(set(anos))
+
+    # Selos (lista com filtros)
+    clubes_alfa = sorted(clubes, key=lambda c: chave(c["nome"]))
+    pagina(env, "selos.html", "selos/", titulo="Todos os selos", total=total, anos=anos_lista,
+           clubes_alfa=clubes_alfa, imagem="previa.jpg",
+           descricao=f"Os {total} selos da CifutBR, com filtros por selo, time, ano e janela.")
+
+    # Clubes
+    lista = []
+    for c in clubes:
+        chegando = [r for r in registros if r["destino_slug"] == c["slug"]]
+        saindo = [r for r in registros if c["slug"] in r["origem_slugs"]]
+        todos = [r for r in registros if r["destino_slug"] == c["slug"] or c["slug"] in r["origem_slugs"]]
+        lista.append(dict(c, chave=chave(c["nome"]), n=len(todos), chegando=len(chegando), saindo=len(saindo),
+                          contagem=contagem_de(todos), contagem_chegando=contagem_de(chegando)))
+    lista.sort(key=lambda c: (-c["n"], c["chave"]))
+    pagina(env, "clubes.html", "clubes/", titulo="Clubes", clubes=lista, imagem="previa.jpg",
+           descricao=f"{len(lista)} clubes nos selos da CifutBR.")
+
+    # Placar
+    por_janela = []
+    for (ano, janela), grupo in itertools.groupby(registros, key=lambda r: (r["ano"], r["janela"])):
+        g = list(grupo)
+        linha = Counter(r["selo"] for r in g)
+        por_janela.append(dict(linha, ano=ano, janela=janela, total=len(g)))
+    cont = contagem_de(registros)
+    for j in jogadores:
+        j["contagem"] = contagem_de([r for r in registros if r["jogador_slug"] == j["slug"]])
+    pagina(env, "placar.html", "placar/", titulo="Placar geral", imagem="previa.jpg",
+           descricao=f"Quantos selos de cada tipo a CifutBR já deu: {total} no total.",
+           total=total, n_jogadores=len(jogadores), n_clubes=len(clubes), anos=anos_lista,
+           contagem=cont, maior=max(q for _, q in cont),
+           contagem_completa=[(nv, contagem.get(nv, 0)) for nv in ORDEM],
+           por_janela=por_janela,
+           top_destinos=sorted(lista, key=lambda c: (-c["chegando"], c["chave"]))[:12],
+           top_jogadores=sorted(jogadores, key=lambda j: (-j["n"], j["nome"]))[:12],
+           diamantes=list(reversed([r for r in registros if r["selo"] == "diamante"])))
+
+    # Sobre
+    pagina(env, "sobre.html", "sobre/", titulo="Sobre os selos", explicacao=EXPLICACAO, imagem="previa.jpg",
+           descricao="O que significa cada selo da CifutBR: Diamante, Ouro, Prata, Bronze, Selo CifutBR e Sem selo.")
+
+    # Não encontrado (o GitHub Pages mostra site/404.html; os links precisam ser completos)
+    html = env.get_template("404.html").render(r=SITE_URL, atual="404.html", titulo="Página não encontrada",
+                                               descricao="Esse endereço não existe.")
+    (SITE / "404.html").write_text(html, encoding="utf-8")
+
+
 def gera_paginas(registros):
     env = prepara_modelos(registros)
     jogadores = resumo_jogadores(registros)
@@ -159,6 +222,32 @@ def gera_paginas(registros):
            mais_selos=sorted(jogadores, key=lambda j: (-j["n"], j["nome"]))[:8],
            contagem=contagem, total=len(registros), n_jogadores=len(jogadores),
            primeiro_ano=min(anos), ultimo_ano=max(anos), recentes=recentes)
+
+    gera_extras(env, registros, jogadores, clubes, contagem, anos)
+
+    nj = gera_jogadores(env, registros)
+    nc = gera_clubes(env, registros, clubes)
+    print(f"  {nj} páginas de jogador e {nc} páginas de clube (com imagem de prévia)")
+
+    # arquivo pequeno só para a busca: [nome, link, nº de selos, melhor selo, último destino]
+    busca = {"jogadores": [[j["nome"], j["slug"], j["n"], j["selo"], j["ultimo"]] for j in jogadores],
+             "clubes": [[c["nome"], c["slug"], c["n"], c["selo"], ""] for c in clubes]}
+    (SITE / "dados" / "busca.json").write_text(
+        json.dumps(busca, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    # página inicial
+    contagem = Counter(r["selo"] for r in registros)
+    anos = [r["ano"] for r in registros if r["ano"]]
+    recentes = list(reversed(registros[-12:]))
+    cartao(SITE / "previa.jpg", "Selo CifutBR", f"{len(registros)} selos para {len(jogadores)} jogadores",
+           "Busque um jogador e veja todos os selos", "diamante", contagem_de(registros))
+    pagina(env, "inicio.html", "", titulo="Selo CifutBR", imagem="previa.jpg",
+           descricao="Busque um jogador e veja todos os selos da CifutBR: contratações, rumores e recomendações.",
+           mais_selos=sorted(jogadores, key=lambda j: (-j["n"], j["nome"]))[:8],
+           contagem=contagem, total=len(registros), n_jogadores=len(jogadores),
+           primeiro_ano=min(anos), ultimo_ano=max(anos), recentes=recentes)
+
+    gera_extras(env, registros, jogadores, clubes, contagem, anos)
 
     nj = gera_jogadores(env, registros)
     nc = gera_clubes(env, registros, clubes)

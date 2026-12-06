@@ -178,3 +178,87 @@ section .busca{max-width:720px}
   .ficha{grid-template-columns:minmax(0,1fr);justify-items:start}
   .ficha .m-xg{width:150px;height:150px}
 }
+
+/* ---------- página Selos (filtros) ---------- */
+.filtros{margin-top:clamp(20px,3vw,28px);display:grid;gap:14px}
+.f-linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.f-linha:first-child{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.campo{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--soft)}
+.campo input,.campo select{width:100%;height:46px;padding:0 14px;font:500 16px Montserrat,sans-serif;color:var(--ink);background:var(--bg);border:1px solid #2c3128;border-radius:12px}
+.campo select{appearance:none;padding-right:38px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23f5c518' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.campo input:focus,.campo select:focus{border-color:var(--am);outline:none}
+.f-selos{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.f-selos legend{font-size:14px;font-weight:600;color:var(--soft);padding:0;margin-bottom:6px}
+.chip-selo{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 6px;border-radius:999px;border:1px solid #2c3128;background:var(--bg);color:var(--ink);font:600 14px Montserrat,sans-serif;cursor:pointer}
+.chip-selo .m{width:32px;height:32px}
+.chip-selo:hover{border-color:var(--c)}
+.chip-selo[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,var(--bg));box-shadow:inset 0 0 0 1px var(--c)}
+.f-rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.info{margin:0;font-weight:700;color:var(--am)}
+.info:empty{display:none}
+.resultado{margin-top:18px}
+.vazio{color:var(--soft);margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.mais{display:flex;margin:16px auto 0;min-height:48px;padding:0 24px}
+
+/* ---------- página Clubes ---------- */
+.busca-local{max-width:520px;margin-top:22px}
+.busca-local input{height:50px}
+#fc-info{margin-top:10px}
+.clubes{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.clubes li[hidden]{display:none}
+.clubes a{display:grid;gap:8px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;height:100%}
+.clubes a:hover{border-color:var(--am)}
+.clubes b{font:400 22px/1.1 var(--t);letter-spacing:.01em}
+.clubes small{color:var(--soft);font-size:13px}
+.mini-barra{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
+.mini-barra i,.pilha i{display:block;background:var(--c);min-width:3px}
+
+/* ---------- página Placar ---------- */
+.barras{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.barras li{display:grid;grid-template-columns:32px 8.5em minmax(0,1fr) 3.5em 3em;align-items:center;gap:12px}
+.b-nome{font-weight:700}
+.b-trilho{height:22px;background:var(--panel);border-radius:6px;overflow:hidden}
+.b-trilho i{display:block;height:100%;background:var(--c);border-radius:6px}
+.barras b{font:400 24px/1 var(--t);text-align:right;font-variant-numeric:tabular-nums}
+.barras small{color:var(--soft);text-align:right;font-variant-numeric:tabular-nums}
+.painel-tabela{padding:6px 10px}
+.painel-tabela::before{display:none}
+.tabela{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tabela th,.tabela td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.tabela th:first-child{text-align:left}
+.tabela thead th{color:var(--soft);font-size:13px}
+.tabela thead .m{width:28px;height:28px}
+.tabela tbody th{font-weight:600}
+.tabela tfoot th,.tabela tfoot td{border-bottom:0;color:var(--am);font-weight:700}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 40px}
+.ranking{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ranking li{display:grid;grid-template-columns:9em minmax(0,1fr) 2.5em;align-items:center;gap:10px}
+.ranking a{font-weight:700;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ranking a:hover{color:var(--am)}
+.pilha{display:flex;height:18px;border-radius:5px;overflow:hidden;gap:2px}
+.ranking b{font:400 20px/1 var(--t);text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- página Sobre ---------- */
+.legenda-longa{grid-template-columns:repeat(3,minmax(0,1fr))}
+.legenda-longa li{padding:22px 16px 20px}
+.texto p{max-width:68ch}
+.sub a,.texto a{color:var(--am)}
+
+@media (max-width:700px){
+  .legenda-longa{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:520px){
+  .barras li{grid-template-columns:28px minmax(0,1fr) 3em;row-gap:4px}
+  .barras .m{width:28px;height:28px;grid-row:1/3}
+  .b-trilho{grid-column:2/4;grid-row:2;height:14px}
+  .barras small{display:none}
+  .ranking li{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 2.2em}
+}
+.f-linha:nth-child(2){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:520px){
+  .filtros{gap:12px}
+  .f-linha{gap:8px}
+  .campo select{padding:0 30px 0 10px;background-position:right 10px center;font-size:15px}
+  .chip-selo{min-height:40px;font-size:13px;padding-right:12px}
+  .chip-selo .m{width:28px;height:28px}
+}
