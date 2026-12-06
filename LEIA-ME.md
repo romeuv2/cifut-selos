@@ -29,10 +29,15 @@ Para acompanhar, abra a aba **Actions** do repositório: bolinha amarela = geran
 | Selo | Ouro | Diamante, Ouro, Prata, Bronze, Sim (= Selo CifutBR) ou Não (= sem selo) |
 | Janela | Primeira | Primeira ou Segunda |
 | Ano | 2025 | |
-| Link | https://x.com/CifutBR/status/… | Opcional. Se tiver, aparece o botão "Ver post" |
+| Link | https://x.com/CifutBR/status/… | Opcional, mas vale muito: aparece o botão "Ver post", a data real do post e a ordem fica sempre certa |
 
 A ordem das colunas não importa, e colunas a mais são ignoradas. Linhas sem nome são puladas.
-Dentro de um mesmo ano e janela, o site segue a ordem das linhas da planilha.
+Dentro de um mesmo ano e janela, o site segue a ordem das linhas da planilha. As linhas **com link**
+são colocadas na ordem da data real do post (o número no fim do link do X guarda a data e a hora),
+então não tem problema se elas estiverem fora de ordem na planilha.
+
+Depois de cada atualização, confira o **RELATORIO.md** (ele aparece no resumo da execução, em Actions):
+ele avisa sobre linhas repetidas, selos não reconhecidos e linhas que estavam fora de ordem.
 
 ## Corrigir nomes escritos errado
 
@@ -96,3 +101,13 @@ Depois abra http://localhost:8000 no navegador.
 
 Para usar algo como `selocifut.com.br`: compre o domínio (Registro.br, ~R$ 40/ano), vá em
 **Settings → Pages → Custom domain** no GitHub e siga as instruções. O site ajusta os links sozinho.
+
+## Aparecer no Google (opcional, uma vez só)
+
+O site gera sozinho um `sitemap.xml` (a lista de todas as páginas). Para o Google achar as páginas de
+cada jogador mais rápido:
+
+1. Entre em https://search.google.com/search-console e adicione o endereço do site
+   (`https://romeuv2.github.io/cifut-selos/`, tipo "Prefixo do URL").
+2. Na verificação, escolha **Tag HTML** e me mande a tag (ou coloque em `modelos/base.html`).
+3. Em **Sitemaps**, envie `sitemap.xml`.

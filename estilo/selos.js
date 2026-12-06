@@ -53,7 +53,7 @@
       <div>
         <a class="quem" href="${raiz}jogador/${esc(p.jogador_slug)}/">${esc(p.jogador)}</a>
         <div class="rota"><span class="de">${origens}</span><span class="seta" aria-label="para">→</span>${clube(p.destino, p.destino_slug)}</div>
-        <div class="meta"><span class="tag s-${esc(p.selo)}">${NOMES[p.selo] || ""}</span><span>${p.janela}ª janela de ${p.ano}</span></div>
+        <div class="meta"><span class="tag s-${esc(p.selo)}">${NOMES[p.selo] || ""}</span><span>${p.janela}ª janela de ${p.ano}</span>${p.data ? `<time datetime="${p.data.replace(" ", "T")}">postado em ${p.data.slice(8, 10)}/${p.data.slice(5, 7)}/${p.data.slice(0, 4)}</time>` : ""}</div>
       </div>
       ${p.post ? `<a class="btn" href="${esc(p.post)}" target="_blank" rel="noopener">Ver post ↗</a>` : ""}
     </li>`;

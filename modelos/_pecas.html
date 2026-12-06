@@ -23,7 +23,7 @@
       <span class="seta" aria-label="para">→</span>
       {{ clube(p.destino, p.destino_slug, r) }}
     </div>
-    <div class="meta">{{ tag(p.selo) }}<span>{{ p.janela }}ª janela de {{ p.ano }}</span></div>
+    <div class="meta">{{ tag(p.selo) }}<span>{{ p.janela }}ª janela de {{ p.ano }}</span>{% if p.data %}<time datetime="{{ p.data|replace(' ', 'T') }}">postado em {{ p.data|data_br }}</time>{% endif %}</div>
   </div>
   {% if p.post %}<a class="btn" href="{{ p.post }}" target="_blank" rel="noopener">Ver post ↗</a>{% endif %}
 </li>

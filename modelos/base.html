@@ -25,9 +25,8 @@
 <meta name="twitter:site" content="@CifutBR">
 <meta name="twitter:title" content="{{ titulo }}">
 <meta name="twitter:description" content="{{ descricao }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="preload" href="{{ r }}assets/fontes/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ r }}assets/fontes/montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ r }}assets/site.css?v={{ versao }}">
 <link rel="icon" type="image/png" href="{{ r }}assets/icone.png">
 <link rel="apple-touch-icon" href="{{ r }}assets/icone-180.png">
@@ -50,7 +49,7 @@
   </main>
   <footer class="rodape">
     <span>Selos publicados por <a href="https://x.com/CifutBR">@CifutBR</a> no X.</span>
-    <span>Atualizado em {{ atualizado }}</span>
+    <span>Planilha atualizada em {{ atualizado }}</span>
   </footer>
 </div>
 {% block scripts %}{% endblock %}

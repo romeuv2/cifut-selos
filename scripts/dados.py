@@ -9,7 +9,11 @@ import difflib
 import re
 import unicodedata
 from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+BRASILIA = ZoneInfo("America/Sao_Paulo")
 
 ABA = "Contratações"
 
@@ -51,6 +55,16 @@ def slug(texto):
     s = sem_acento(texto).lower()
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
     return s or "sem-nome"
+
+
+def data_do_post(link):
+    """O número no fim do link de um post do X guarda o momento exato da publicação.
+    'https://x.com/CifutBR/status/2128868249550913867' -> 04/12/2026 12:05 (horário de Brasília)."""
+    m = re.search(r"/status(?:es)?/(\d{15,20})", link or "")
+    if not m:
+        return None
+    milissegundos = (int(m.group(1)) >> 22) + 1288834974657
+    return datetime.fromtimestamp(milissegundos / 1000, timezone.utc).astimezone(BRASILIA)
 
 
 # ---------- leitura (Excel ou CSV) ----------
@@ -200,6 +214,32 @@ def parecidos(nomes, diferentes=frozenset(), corte=0.88):
     return pares
 
 
+# ---------- ordem cronológica ----------
+
+def ordena(registros):
+    """Ordena por ano e janela. Dentro da janela, vale a ordem das linhas da planilha,
+    MAS as linhas que têm link do post são reordenadas pela data real do post
+    (ocupando os mesmos lugares que já ocupavam). Assim um bloco digitado
+    'do mais novo para o mais antigo' não bagunça o site.
+    Devolve (registros em ordem, lista de linhas que estavam fora de ordem)."""
+    por_janela = defaultdict(list)
+    for r in sorted(registros, key=lambda r: r["ordem"]):
+        por_janela[(r["ano"] or 0, r["janela"] or 0)].append(r)
+    saida, fora = [], []
+    for k in sorted(por_janela):
+        grupo = por_janela[k]
+        lugares = [i for i, r in enumerate(grupo) if r["data"]]
+        datados = sorted((grupo[i] for i in lugares), key=lambda r: (r["data"], r["ordem"]))
+        for i, r in zip(lugares, datados):
+            if grupo[i] is not r:
+                fora.append(r["id"])
+            grupo[i] = r
+        saida += grupo
+    for n, r in enumerate(saida):
+        r["ordem"] = n
+    return saida, sorted(fora)
+
+
 # ---------- o principal ----------
 
 def carrega(pasta_planilha):
@@ -259,6 +299,9 @@ def carrega(pasta_planilha):
         if post and not post.startswith("http"):
             avisos.append(f'Linha {b["linha"]}: link do post não parece um link: "{post}"')
             post = ""
+        quando = data_do_post(post)
+        if post and not quando:
+            avisos.append(f'Linha {b["linha"]}: não consegui ler a data do link (é um link de post do X?): "{post}"')
 
         nome = mapa_j[b["nome"]]
         registros.append({
@@ -274,10 +317,10 @@ def carrega(pasta_planilha):
             "ano": ano,
             "ordem": b["linha"],
             "post": post or None,
+            "data": quando.strftime("%Y-%m-%d %H:%M") if quando else None,
         })
 
-    # Ordem cronológica: ano, janela, depois a posição na planilha
-    registros.sort(key=lambda r: (r["ano"] or 0, r["janela"] or 0, r["ordem"]))
+    registros, fora_de_ordem = ordena(registros)
 
     # Dois nomes diferentes que viram o mesmo link? (raro, mas avisa)
     for campo_nome, campo_slug in (("jogador", "jogador_slug"),):
@@ -287,6 +330,13 @@ def carrega(pasta_planilha):
         for s, nomes in por_slug.items():
             if len(nomes) > 1:
                 avisos.append(f"Nomes diferentes com o mesmo link /{s}: {sorted(nomes)}")
+
+    # Mesmo jogador, mesma rota e mesma janela em mais de uma linha (cópia sem querer?)
+    grupos = defaultdict(list)
+    for r in registros:
+        grupos[(r["jogador_slug"], r["origem"], r["destino_slug"], r["ano"], r["janela"])].append(r)
+    repetidos = [sorted(g, key=lambda r: r["id"]) for g in grupos.values() if len(g) > 1]
+    repetidos.sort(key=lambda g: g[0]["id"])
 
     relatorio = {
         "arquivo": arquivo.name,
@@ -301,5 +351,8 @@ def carrega(pasta_planilha):
         "selos_estranhos": selos_estranhos,
         "avisos": avisos,
         "tem_coluna_post": c.get("post") is not None,
+        "com_link": sum(1 for r in registros if r["post"]),
+        "repetidos": repetidos,
+        "fora_de_ordem": fora_de_ordem,
     }
     return registros, relatorio

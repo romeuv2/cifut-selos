@@ -21,7 +21,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dados import carrega, ORDEM_SELOS  # noqa: E402
+from dados import carrega, ORDEM_SELOS, BRASILIA, _quando  # noqa: E402
 from medalhas import NIVEIS, ORDEM, sprite  # noqa: E402
 from cartoes import cartao  # noqa: E402
 import marca  # noqa: E402
@@ -32,16 +32,17 @@ SITE_URL = os.environ.get("SITE_URL", "https://romeuv2.github.io/cifut-selos/").
 MENU = [("", "Início"), ("selos/", "Selos"), ("janelas/", "Janelas"), ("clubes/", "Clubes"), ("placar/", "Placar"), ("sobre/", "Sobre")]
 
 
-def prepara_modelos(registros):
+def prepara_modelos(registros, atualizado):
     """Configura o Jinja (o 'preenchedor de moldes' das páginas)."""
     from jinja2 import Environment, FileSystemLoader, select_autoescape
     env = Environment(loader=FileSystemLoader(RAIZ / "modelos"),
                       autoescape=select_autoescape(["html"]), trim_blocks=True, lstrip_blocks=True)
     env.filters["groupby_janela"] = lambda posts: [
         (k, list(g)) for k, g in itertools.groupby(posts, key=lambda p: (p["ano"], p["janela"]))]
-    agora = datetime.now()
+    env.filters["data_br"] = lambda d: f"{d[8:10]}/{d[5:7]}/{d[:4]}" if d else ""
+    agora = datetime.now(BRASILIA)
     env.globals.update(niveis=NIVEIS, ordem=ORDEM, menu=MENU, sprite=sprite(), site_url=SITE_URL, imagem=None,
-                       atualizado=agora.strftime("%d/%m/%Y"), versao=agora.strftime("%Y%m%d%H%M"))
+                       atualizado=atualizado.strftime("%d/%m/%Y"), versao=agora.strftime("%Y%m%d%H%M"))
     return env
 
 
@@ -237,8 +238,8 @@ def gera_extras(env, registros, jogadores, clubes, contagem, anos):
     (SITE / "404.html").write_text(html, encoding="utf-8")
 
 
-def gera_paginas(registros):
-    env = prepara_modelos(registros)
+def gera_paginas(registros, atualizado):
+    env = prepara_modelos(registros, atualizado)
     jogadores = resumo_jogadores(registros)
     clubes = resumo_clubes(registros)
 
@@ -273,6 +274,20 @@ def gera_paginas(registros):
     print(f"  {nj} páginas de jogador e {nc} páginas de clube (com imagem de prévia)")
 
 
+def gera_sitemap():
+    """sitemap.xml + robots.txt: a lista de páginas que o Google usa para achar o site todo."""
+    hoje = datetime.now(BRASILIA).strftime("%Y-%m-%d")
+    urls = sorted(str(p.parent.relative_to(SITE)).replace(".", "") for p in SITE.rglob("index.html"))
+    linhas = ['<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        caminho = f"{u}/" if u else ""
+        linhas.append(f"<url><loc>{SITE_URL}{caminho}</loc><lastmod>{hoje}</lastmod></url>")
+    linhas.append("</urlset>")
+    (SITE / "sitemap.xml").write_text("\n".join(linhas), encoding="utf-8")
+    (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
+
+
 def escreve_relatorio(registros, rel):
     L = [f"# Relatório da planilha\n",
          f"Gerado em {datetime.now():%d/%m/%Y %H:%M} a partir de **{rel['arquivo']}**.\n",
@@ -280,7 +295,9 @@ def escreve_relatorio(registros, rel):
          f"- Linhas sem nome ignoradas: {rel['linhas_vazias']}",
          f"- Jogadores diferentes: {len({r['jogador_slug'] for r in registros})}",
          f"- Clubes diferentes: {len({s for r in registros for s in r['origem_slugs'] + [r['destino_slug']] if s})}",
-         f"- Coluna \"Link do post\": {'encontrada' if rel['tem_coluna_post'] else 'ainda não existe (opcional)'}\n"]
+         f"- Coluna \"Link do post\": {'encontrada' if rel['tem_coluna_post'] else 'ainda não existe (opcional)'}",
+         f"- Selos com link do post: {rel['com_link']} de {rel['total']} "
+         f"(com o link, o site mostra a data real do post e acerta a ordem sozinho)\n"]
 
     if rel["outras_planilhas"]:
         L.append(f"> ⚠ Há outras planilhas na pasta que foram ignoradas: {', '.join(rel['outras_planilhas'])}. "
@@ -297,6 +314,25 @@ def escreve_relatorio(registros, rel):
                  "(em planilha/correcoes.csv, com tipo `selo`).\n")
         for texto, linhas in rel["selos_estranhos"].items():
             L.append(f"- \"{texto}\" em {len(linhas)} linhas: {', '.join(map(str, linhas))}")
+        L.append("")
+
+    if rel["repetidos"]:
+        L.append("## ⚠ Possíveis linhas repetidas\n")
+        L.append("Mesmo jogador, mesma origem, mesmo destino e mesma janela em mais de uma linha. "
+                 "Se for cópia sem querer, apague a linha repetida da planilha. Se forem dois posts diferentes, pode deixar.\n")
+        for g in rel["repetidos"]:
+            r = g[0]
+            selos = sorted({NIVEIS[x["selo"]][3] for x in g})
+            extra = f" — **selos diferentes: {' e '.join(selos)}**" if len(selos) > 1 else ""
+            L.append(f"- {r['jogador']}, {r['origem']} → {r['destino']}, {r['janela']}ª janela de {r['ano']}: "
+                     f"linhas {', '.join(str(x['id']) for x in g)}{extra}")
+        L.append("")
+
+    if rel["fora_de_ordem"]:
+        L.append("## Linhas fora de ordem (já corrigido no site)\n")
+        L.append("Pela data dos posts, estas linhas não estavam em ordem cronológica na planilha. "
+                 "O site reordenou sozinho; não precisa fazer nada.\n")
+        L.append("- Linhas " + ", ".join(map(str, rel["fora_de_ordem"])))
         L.append("")
 
     if rel["avisos"]:
@@ -343,7 +379,10 @@ def main():
     tamanho = (saida / "selos.json").stat().st_size / 1024
     print(f"  site/dados/selos.json gravado ({tamanho:.0f} KB)")
 
-    gera_paginas(registros)
+    # "Atualizado em" = quando a planilha foi enviada (não quando o site foi refeito), no horário de Brasília
+    atualizado = datetime.fromtimestamp(_quando(RAIZ / "planilha" / rel["arquivo"]), BRASILIA)
+    gera_paginas(registros, atualizado)
+    gera_sitemap()
     manifesto = {
         "name": "Selo CifutBR", "short_name": "Selo CifutBR", "lang": "pt-BR",
         "description": "Todos os selos da CifutBR: busque um jogador e veja cada selo.",
@@ -356,7 +395,8 @@ def main():
     print(f"  páginas geradas em site/")
 
     escreve_relatorio(registros, rel)
-    problemas = len(rel["avisos"]) + sum(len(v) for v in rel["selos_estranhos"].values())
+    problemas = (len(rel["avisos"]) + sum(len(v) for v in rel["selos_estranhos"].values())
+                 + len(rel["repetidos"]))
     print(f"  RELATORIO.md gravado ({problemas} itens para conferir)")
     print("Pronto.")
 
