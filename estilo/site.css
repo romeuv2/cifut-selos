@@ -262,3 +262,18 @@ section .busca{max-width:720px}
   .chip-selo{min-height:40px;font-size:13px;padding-right:12px}
   .chip-selo .m{width:28px;height:28px}
 }
+
+/* ---------- logo CIFUT Brasil ---------- */
+.marca img{display:block;width:auto;height:46px;border-radius:10px;box-shadow:0 0 0 1px rgba(245,197,24,.4)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(20px,4vw,48px);align-items:start}
+.hero>*{grid-column:1}
+.hero-logo{grid-column:2;grid-row:1/span 4;width:clamp(180px,24vw,260px);height:auto;border-radius:24px;transform:rotate(3deg);box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 2px rgba(245,197,24,.5);margin-top:8px}
+.sobre-logo{display:block;width:100%;max-width:720px;height:auto;border-radius:20px;margin-bottom:28px;box-shadow:0 0 0 2px rgba(245,197,24,.35)}
+@media (max-width:760px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero-logo{grid-column:1;grid-row:auto;width:116px;border-radius:16px;transform:rotate(-2deg);margin:0 0 14px}
+}
+@media (max-width:420px){
+  .marca img{height:40px}
+  .marca b{font-size:22px}
+}

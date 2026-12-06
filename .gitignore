@@ -6,3 +6,4 @@ RELATORIO.md
 __pycache__/
 ~$*
 .DS_Store
+!marca/*.png

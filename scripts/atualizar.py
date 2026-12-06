@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dados import carrega, ORDEM_SELOS  # noqa: E402
 from medalhas import NIVEIS, ORDEM, sprite  # noqa: E402
 from cartoes import cartao  # noqa: E402
+import marca  # noqa: E402
 
 SITE = RAIZ / "site"
 # Endereço público do site (usado nas prévias do X). Mude aqui se ligar um domínio próprio.
@@ -156,7 +157,7 @@ def gera_extras(env, registros, jogadores, clubes, contagem, anos):
     # Selos (lista com filtros)
     clubes_alfa = sorted(clubes, key=lambda c: chave(c["nome"]))
     pagina(env, "selos.html", "selos/", titulo="Todos os selos", total=total, anos=anos_lista,
-           clubes_alfa=clubes_alfa, imagem="previa.jpg",
+           clubes_alfa=clubes_alfa, imagem="assets/compartilhar.jpg",
            descricao=f"Os {total} selos da CifutBR, com filtros por selo, time, ano e janela.")
 
     # Clubes
@@ -168,7 +169,7 @@ def gera_extras(env, registros, jogadores, clubes, contagem, anos):
         lista.append(dict(c, chave=chave(c["nome"]), n=len(todos), chegando=len(chegando), saindo=len(saindo),
                           contagem=contagem_de(todos), contagem_chegando=contagem_de(chegando)))
     lista.sort(key=lambda c: (-c["n"], c["chave"]))
-    pagina(env, "clubes.html", "clubes/", titulo="Clubes", clubes=lista, imagem="previa.jpg",
+    pagina(env, "clubes.html", "clubes/", titulo="Clubes", clubes=lista, imagem="assets/compartilhar.jpg",
            descricao=f"{len(lista)} clubes nos selos da CifutBR.")
 
     # Placar
@@ -180,7 +181,7 @@ def gera_extras(env, registros, jogadores, clubes, contagem, anos):
     cont = contagem_de(registros)
     for j in jogadores:
         j["contagem"] = contagem_de([r for r in registros if r["jogador_slug"] == j["slug"]])
-    pagina(env, "placar.html", "placar/", titulo="Placar geral", imagem="previa.jpg",
+    pagina(env, "placar.html", "placar/", titulo="Placar geral", imagem="assets/compartilhar.jpg",
            descricao=f"Quantos selos de cada tipo a CifutBR já deu: {total} no total.",
            total=total, n_jogadores=len(jogadores), n_clubes=len(clubes), anos=anos_lista,
            contagem=cont, maior=max(q for _, q in cont),
@@ -191,7 +192,7 @@ def gera_extras(env, registros, jogadores, clubes, contagem, anos):
            diamantes=list(reversed([r for r in registros if r["selo"] == "diamante"])))
 
     # Sobre
-    pagina(env, "sobre.html", "sobre/", titulo="Sobre os selos", explicacao=EXPLICACAO, imagem="previa.jpg",
+    pagina(env, "sobre.html", "sobre/", titulo="Sobre os selos", explicacao=EXPLICACAO, imagem="assets/compartilhar.jpg",
            descricao="O que significa cada selo da CifutBR: Diamante, Ouro, Prata, Bronze, Selo CifutBR e Sem selo.")
 
     # Não encontrado (o GitHub Pages mostra site/404.html; os links precisam ser completos)
@@ -215,9 +216,7 @@ def gera_paginas(registros):
     contagem = Counter(r["selo"] for r in registros)
     anos = [r["ano"] for r in registros if r["ano"]]
     recentes = list(reversed(registros[-12:]))
-    cartao(SITE / "previa.jpg", "Selo CifutBR", f"{len(registros)} selos para {len(jogadores)} jogadores",
-           "Busque um jogador e veja todos os selos", "diamante", contagem_de(registros))
-    pagina(env, "inicio.html", "", titulo="Selo CifutBR", imagem="previa.jpg",
+    pagina(env, "inicio.html", "", titulo="Selo CifutBR", imagem="assets/compartilhar.jpg",
            descricao="Busque um jogador e veja todos os selos da CifutBR: contratações, rumores e recomendações.",
            mais_selos=sorted(jogadores, key=lambda j: (-j["n"], j["nome"]))[:8],
            contagem=contagem, total=len(registros), n_jogadores=len(jogadores),
@@ -293,6 +292,7 @@ def main():
     saida = SITE / "dados"
     saida.mkdir(parents=True, exist_ok=True)
     shutil.copytree(RAIZ / "estilo", SITE / "assets")
+    marca.gera(SITE / "assets")
     pacote = {"gerado_em": datetime.now().strftime("%Y-%m-%d %H:%M"), "selos": registros}
     (saida / "selos.json").write_text(
         json.dumps(pacote, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

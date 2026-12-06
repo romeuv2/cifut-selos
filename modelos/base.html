@@ -29,6 +29,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="{{ r }}assets/site.css?v={{ versao }}">
+<link rel="icon" type="image/png" href="{{ r }}assets/icone.png">
+<link rel="apple-touch-icon" href="{{ r }}assets/icone-180.png">
+<meta name="theme-color" content="#070807">
 </head>
 <body data-raiz="{{ r }}">
 {{ sprite|safe }}
@@ -36,7 +39,7 @@
 <div class="fundo" aria-hidden="true"></div>
 <div class="wrap">
   <header class="topo">
-    <a class="marca" href="{{ r }}"><svg class="m" aria-hidden="true"><use href="#m-ouro"/></svg><b>SELO CIFUTBR</b></a>
+    <a class="marca" href="{{ r }}"><img src="{{ r }}assets/logo.png" alt="Cifut Brasil" width="67" height="50"><b>SELO CIFUTBR</b></a>
     <nav class="nav" aria-label="Menu">
       {% for href, nome in menu %}<a href="{{ r }}{{ href }}"{% if href == atual %} aria-current="page"{% endif %}>{{ nome }}</a>{% endfor %}
     </nav>

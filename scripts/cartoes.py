@@ -114,6 +114,12 @@ def medalha(nivel, tam):
 
 
 @lru_cache(None)
+def _logo():
+    import marca
+    return marca._arredonda(marca.logo_recortada(96), 16)
+
+
+@lru_cache(None)
 def _fundo_base():
     img = Image.new("RGB", (W, H), PRETO)
     d = ImageDraw.Draw(img)
@@ -138,6 +144,10 @@ def cartao(caminho, titulo, linha1, linha2, nivel, contagem):
     d = ImageDraw.Draw(img)
     m = medalha(nivel, 330)
     img.paste(m, (70, (H - 330) // 2 + 10), m)
+
+    # logo da CIFUT Brasil no canto de cima, à direita
+    logo = _logo()
+    img.paste(logo, (W - 56 - logo.width, 44), logo)
 
     x, larg = 450, W - 450 - 60
     d.text((x, 112), "SELO CIFUTBR", font=fonte("Anton-Regular.ttf", 38), fill=AMARELO)
