@@ -88,7 +88,7 @@
       const k = p.ano + "-" + p.janela;
       if (k !== grupo) {
         if (grupo) html += "</ul></div>";
-        html += `<div class="janela"><h3><b>${p.ano}</b> ${p.janela}ª janela</h3><ul class="posts">`;
+        html += `<div class="janela"><h3><a href="${raiz}janela/${p.ano}-${p.janela}/"><b>${p.ano}</b> ${p.janela}ª janela</a></h3><ul class="posts">`;
         grupo = k;
       }
       html += post(p);

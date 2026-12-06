@@ -61,7 +61,8 @@ def gera(pasta):
     quadrado = Image.new("RGB", (lado, lado), fundo)
     quadrado.paste(binoculo, ((lado - binoculo.width) // 2, (lado - binoculo.height) // 2))
     quadrado.resize((64, 64), Image.LANCZOS).save(pasta / "icone.png", optimize=True)
-    quadrado.resize((180, 180), Image.LANCZOS).save(pasta / "icone-180.png", optimize=True)
+    for tam in (180, 192, 512):
+        quadrado.resize((tam, tam), Image.LANCZOS).save(pasta / f"icone-{tam}.png", optimize=True)
 
     # imagem de compartilhamento 1200x630 (a arte inteira, centralizada)
     larga = img.resize((1200, round(img.height * 1200 / img.width)), Image.LANCZOS)

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_pecas.html" import medalha, tag, linha_do_tempo, busca_curta, copiar with context %}
+{% from "_pecas.html" import medalha, tag, linha_do_tempo, busca_curta, copiar, compartilhar with context %}
 {% block conteudo %}
 <div class="ficha">
   {{ medalha(c.selo, "m-xg") }}
@@ -11,7 +11,7 @@
     <div class="acoes">
       {% if chegando %}<a class="btn" href="#chegando">Chegando ({{ chegando|length }})</a>{% endif %}
       {% if saindo %}<a class="btn" href="#saindo">Saindo ({{ saindo|length }})</a>{% endif %}
-      {{ copiar() }}
+      {{ copiar() }}{{ compartilhar(c.nome ~ ": " ~ c.n ~ (" selo" if c.n == 1 else " selos") ~ " da @CifutBR") }}
     </div>
   </div>
 </div>

@@ -113,4 +113,14 @@
     if (escolhido) location.href = link(escolhido);
   });
   document.addEventListener("click", e => { if (!form.contains(e.target)) fecha(); });
+
+  // atalho: apertar "/" em qualquer lugar da página vai direto para a busca
+  document.addEventListener("keydown", e => {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const alvo = e.target;
+    if (alvo.closest && alvo.closest("input, textarea, select, [contenteditable]")) return;
+    e.preventDefault();
+    input.focus();
+    input.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
 }

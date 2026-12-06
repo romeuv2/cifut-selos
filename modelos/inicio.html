@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 {% from "_pecas.html" import medalha, linha_do_tempo with context %}
 {% block conteudo %}
+<div class="letreiro" aria-label="Últimos selos">
+  <span class="letreiro-rotulo">ÚLTIMOS SELOS</span>
+  <div class="letreiro-janela"><div class="letreiro-trilho">
+  {% for vez in range(2) %}
+    <ul{% if vez %} aria-hidden="true"{% endif %}>{% for p in letreiro %}<li class="s-{{ p.selo }}"><a href="{{ r }}jogador/{{ p.jogador_slug }}/"{% if vez %} tabindex="-1"{% endif %}><svg class="m" aria-hidden="true"><use href="#m-{{ p.selo }}"/></svg><b>{{ p.jogador }}</b><span>{{ p.destino }}</span></a></li>{% endfor %}</ul>
+  {% endfor %}
+  </div></div>
+</div>
+
 <div class="hero">
   <img class="hero-logo" src="{{ r }}assets/logo.png" alt="Cifut Brasil" width="200" height="150">
   <h1>Todos os selos da CifutBR</h1>
@@ -15,10 +24,19 @@
   </form>
 
   <div class="atalhos">
+    <button type="button" class="btn pri sortear" id="sortear">🎲 Jogador aleatório</button>
     <span>Com mais selos:</span>
     {% for j in mais_selos %}<a href="{{ r }}jogador/{{ j.slug }}/">{{ j.nome }}</a>{% endfor %}
   </div>
 </div>
+
+<a class="janela-atual" href="{{ r }}janela/{{ janela_atual.slug }}/">
+  <span class="ja-ao-vivo">Janela mais recente</span>
+  <b>{{ janela_atual.nome|capitalize }}</b>
+  <span class="ja-num">{{ janela_atual.n }} selos até agora{% if janela_atual.destaque %} · Diamante mais recente: <strong>{{ janela_atual.destaque.jogador }}</strong> ({{ janela_atual.destaque.destino }}){% endif %}</span>
+  <span class="mini-barra" aria-hidden="true">{% for nv, q in janela_atual.contagem %}<i class="s-{{ nv }}" style="flex:{{ q }}"></i>{% endfor %}</span>
+  <span class="ja-ir">Ver a janela →</span>
+</a>
 
 <section>
   <h2>Placar geral</h2>
@@ -36,4 +54,14 @@
   <p class="nota"><a href="{{ r }}selos/">Ver todos os {{ total }} selos, com filtros →</a></p>
 </section>
 {% endblock %}
-{% block scripts %}<script src="{{ r }}assets/busca.js?v={{ versao }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ r }}assets/busca.js?v={{ versao }}" defer></script>
+<script>
+document.getElementById("sortear").addEventListener("click", async e => {
+  e.currentTarget.textContent = "🎲 Sorteando…";
+  try {
+    const d = await (await fetch("{{ r }}dados/busca.json")).json();
+    const j = d.jogadores[Math.floor(Math.random() * d.jogadores.length)];
+    location.href = "{{ r }}jogador/" + j[1] + "/";
+  } catch (err) { e.currentTarget.textContent = "🎲 Tente de novo"; }
+});
+</script>{% endblock %}

@@ -77,7 +77,7 @@ estilo/          ← visual (CSS) e a busca/filtros (JavaScript)
 .github/workflows/publicar.yml  ← a automação que gera e publica o site
 ```
 
-O site é **estático**: o script gera todas as páginas prontas (uma por jogador e uma por clube) e o
+O site é **estático**: o script gera todas as páginas prontas (uma por jogador, uma por clube e uma por janela) e o
 GitHub Pages só entrega os arquivos. Por isso é grátis e rápido.
 
 ### Rodar no seu computador (opcional)

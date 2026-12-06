@@ -22,7 +22,7 @@
       <thead><tr><th>Janela</th>{% for nv in ordem %}<th title="{{ niveis[nv][3] }}"><svg class="m" role="img" aria-label="{{ niveis[nv][3] }}"><use href="#m-{{ nv }}"/></svg></th>{% endfor %}<th>Total</th></tr></thead>
       <tbody>
       {% for linha in por_janela %}
-        <tr><th>{{ linha.ano }} · {{ linha.janela }}ª</th>{% for nv in ordem %}<td>{{ linha[nv] or "–" }}</td>{% endfor %}<td><b>{{ linha.total }}</b></td></tr>
+        <tr><th><a href="{{ r }}janela/{{ linha.ano }}-{{ linha.janela }}/">{{ linha.ano }} · {{ linha.janela }}ª</a></th>{% for nv in ordem %}<td>{{ linha[nv] or "–" }}</td>{% endfor %}<td><b>{{ linha.total }}</b></td></tr>
       {% endfor %}
       </tbody>
       <tfoot><tr><th>Total</th>{% for nv, q in contagem_completa %}<td>{{ q or "–" }}</td>{% endfor %}<td><b>{{ total }}</b></td></tr></tfoot>

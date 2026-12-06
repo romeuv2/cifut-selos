@@ -29,7 +29,7 @@ import marca  # noqa: E402
 SITE = RAIZ / "site"
 # Endereço público do site (usado nas prévias do X). Mude aqui se ligar um domínio próprio.
 SITE_URL = os.environ.get("SITE_URL", "https://romeuv2.github.io/cifut-selos/").rstrip("/") + "/"
-MENU = [("", "Início"), ("selos/", "Selos"), ("clubes/", "Clubes"), ("placar/", "Placar"), ("sobre/", "Sobre")]
+MENU = [("", "Início"), ("selos/", "Selos"), ("janelas/", "Janelas"), ("clubes/", "Clubes"), ("placar/", "Placar"), ("sobre/", "Sobre")]
 
 
 def prepara_modelos(registros):
@@ -148,6 +148,42 @@ EXPLICACAO = {
 }
 
 
+def nome_janela(ano, janela):
+    return f"{janela}ª janela de {ano}"
+
+
+def gera_janelas(env, registros):
+    """Uma página para cada janela de transferências (janela/2026-1/) e o índice janelas/."""
+    janelas = []
+    for (ano, jn), grupo in itertools.groupby(registros, key=lambda r: (r["ano"], r["janela"])):
+        if not ano or not jn:
+            continue
+        posts = list(grupo)
+        chegadas = Counter((r["destino"], r["destino_slug"]) for r in posts if r["destino_slug"])
+        janelas.append({
+            "ano": ano, "janela": jn, "slug": f"{ano}-{jn}", "nome": nome_janela(ano, jn),
+            "posts": posts, "n": len(posts), "contagem": contagem_de(posts), "selo": melhor(posts),
+            "jogadores": len({r["jogador_slug"] for r in posts}),
+            "destinos": [(nome, s, q) for (nome, s), q in chegadas.most_common(8)],
+            "destaques": [r for r in reversed(posts) if r["selo"] == "diamante"][:6]
+                         or [r for r in reversed(posts) if r["selo"] == "ouro"][:6],
+        })
+    for i, j in enumerate(janelas):
+        j["anterior"] = janelas[i - 1] if i > 0 else None
+        j["proxima"] = janelas[i + 1] if i + 1 < len(janelas) else None
+        caminho = f'janela/{j["slug"]}/'
+        resumo = ", ".join(f"{q} {NIVEIS[nv][3]}" for nv, q in j["contagem"][:3])
+        cartao(SITE / caminho / "previa.jpg", j["nome"].capitalize(), f'{plural(j["n"], "selo", "selos")} da CifutBR',
+               f'{plural(j["jogadores"], "jogador", "jogadores")}', j["selo"], j["contagem"])
+        pagina(env, "janela.html", caminho, titulo=j["nome"].capitalize(), imagem=caminho + "previa.jpg",
+               descricao=f'{plural(j["n"], "selo", "selos")} da CifutBR na {j["nome"]}: {resumo}.',
+               jn=j, posts=list(reversed(j["posts"])))
+    pagina(env, "janelas.html", "janelas/", titulo="Janelas de transferências", imagem="assets/compartilhar.jpg",
+           descricao=f"Os selos da CifutBR separados por janela de transferências: {len(janelas)} janelas.",
+           janelas=list(reversed(janelas)), maior=max(j["n"] for j in janelas))
+    return janelas
+
+
 def gera_extras(env, registros, jogadores, clubes, contagem, anos):
     """Páginas Selos, Clubes, Placar, Sobre e a de 'não encontrado'."""
     from dados import chave
@@ -216,13 +252,21 @@ def gera_paginas(registros):
     contagem = Counter(r["selo"] for r in registros)
     anos = [r["ano"] for r in registros if r["ano"]]
     recentes = list(reversed(registros[-12:]))
+    ultimo = registros[-1]
+    atual = [r for r in registros if (r["ano"], r["janela"]) == (ultimo["ano"], ultimo["janela"])]
+    janela_atual = {"nome": nome_janela(ultimo["ano"], ultimo["janela"]), "slug": f'{ultimo["ano"]}-{ultimo["janela"]}',
+                    "n": len(atual), "contagem": contagem_de(atual),
+                    "destaque": next((r for r in reversed(atual) if r["selo"] == "diamante"), None)}
     pagina(env, "inicio.html", "", titulo="Selo CifutBR", imagem="assets/compartilhar.jpg",
            descricao="Busque um jogador e veja todos os selos da CifutBR: contratações, rumores e recomendações.",
            mais_selos=sorted(jogadores, key=lambda j: (-j["n"], j["nome"]))[:8],
            contagem=contagem, total=len(registros), n_jogadores=len(jogadores),
-           primeiro_ano=min(anos), ultimo_ano=max(anos), recentes=recentes)
+           primeiro_ano=min(anos), ultimo_ano=max(anos), recentes=recentes,
+           letreiro=list(reversed(registros[-24:])), janela_atual=janela_atual)
 
     gera_extras(env, registros, jogadores, clubes, contagem, anos)
+    janelas = gera_janelas(env, registros)
+    print(f"  {len(janelas)} páginas de janela")
 
     nj = gera_jogadores(env, registros)
     nc = gera_clubes(env, registros, clubes)
@@ -300,6 +344,15 @@ def main():
     print(f"  site/dados/selos.json gravado ({tamanho:.0f} KB)")
 
     gera_paginas(registros)
+    manifesto = {
+        "name": "Selo CifutBR", "short_name": "Selo CifutBR", "lang": "pt-BR",
+        "description": "Todos os selos da CifutBR: busque um jogador e veja cada selo.",
+        "start_url": "./", "scope": "./", "display": "standalone",
+        "background_color": "#070807", "theme_color": "#070807",
+        "icons": [{"src": "assets/icone-192.png", "sizes": "192x192", "type": "image/png"},
+                  {"src": "assets/icone-512.png", "sizes": "512x512", "type": "image/png"}],
+    }
+    (SITE / "manifest.webmanifest").write_text(json.dumps(manifesto, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"  páginas geradas em site/")
 
     escreve_relatorio(registros, rel)

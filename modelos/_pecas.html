@@ -30,11 +30,12 @@
 {%- endmacro %}
 
 {# Lista de posts agrupada por ano + janela #}
-{% macro linha_do_tempo(posts, r, com_jogador=false) -%}
+{% macro linha_do_tempo(posts, r, com_jogador=false, link_janela=true) -%}
 <div class="tempo">
 {% for (ano, janela), grupo in posts|groupby_janela %}
   <div class="janela">
-    <h3><b>{{ ano }}</b> {{ janela }}ª janela</h3>
+    {% if link_janela and ano and janela %}<h3><a href="{{ r }}janela/{{ ano }}-{{ janela }}/"><b>{{ ano }}</b> {{ janela }}ª janela</a></h3>
+    {% else %}<h3><b>{{ ano }}</b> {{ janela }}ª janela</h3>{% endif %}
     <ul class="posts">{% for p in grupo %}{{ post(p, r, com_jogador) }}{% endfor %}</ul>
   </div>
 {% endfor %}
@@ -55,4 +56,10 @@
 {# Botão que copia o link da página (para colar no X) #}
 {% macro copiar() -%}
 <button class="btn pri" type="button" data-copiar>Copiar link</button>
+{%- endmacro %}
+
+
+{# Botão que abre o X já com o texto e o link da página #}
+{% macro compartilhar(texto) -%}
+<a class="btn btn-x" href="https://x.com/intent/post?text={{ texto|urlencode }}&url={{ (site_url ~ atual)|urlencode }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.9 2.3h7l4.8 6.4zm-1.2 17.9h1.9L7.1 4.2H5.1z"/></svg>Compartilhar no X</a>
 {%- endmacro %}

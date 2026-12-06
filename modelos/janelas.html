@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_pecas.html" import medalha with context %}
+{% block conteudo %}
+<h1>Janelas</h1>
+<p class="sub">Os selos separados por janela de transferências. A 1ª janela é a do começo do ano; a 2ª, a do meio do ano.</p>
+
+<ul class="janelas">
+{% for j in janelas %}
+  <li><a href="{{ r }}janela/{{ j.slug }}/"{% if loop.first %} class="atual"{% endif %}>
+    <span class="j-topo"><b>{{ j.ano }}</b><span>{{ j.janela }}ª janela</span>{% if loop.first %}<em>Mais recente</em>{% endif %}</span>
+    <span class="j-num"><strong>{{ j.n }}</strong> selos · {{ j.jogadores }} jogadores</span>
+    <span class="mini-barra" aria-hidden="true">{% for nv, q in j.contagem %}<i class="s-{{ nv }}" style="flex:{{ q }}"></i>{% endfor %}</span>
+    <span class="j-medalhas">{% for nv, q in j.contagem %}<span class="s-{{ nv }}">{{ medalha(nv) }}{{ q }}</span>{% endfor %}</span>
+    {% if j.destaques %}<small>Destaque: {{ j.destaques[0].jogador }} ({{ j.destaques[0].destino }})</small>{% endif %}
+  </a></li>
+{% endfor %}
+</ul>
+{% endblock %}

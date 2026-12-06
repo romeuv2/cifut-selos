@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_pecas.html" import medalha, tag, linha_do_tempo, busca_curta, copiar with context %}
+{% from "_pecas.html" import medalha, tag, linha_do_tempo, busca_curta, copiar, compartilhar with context %}
 {% block conteudo %}
 <div class="ficha">
   {{ medalha(j.selo, "m-xg") }}
@@ -8,7 +8,7 @@
     <h1>{{ j.nome }}</h1>
     <p class="sub">{{ j.n }} {{ "selo" if j.n == 1 else "selos" }} da CifutBR{% if j.anos[0] != j.anos[1] %}, de {{ j.anos[0] }} a {{ j.anos[1] }}{% else %} em {{ j.anos[0] }}{% endif %}.</p>
     <div class="contagem">{% for nv, q in j.contagem %}<span class="tag s-{{ nv }}">{{ q }} {{ niveis[nv][3] }}</span>{% endfor %}</div>
-    <div class="acoes">{{ copiar() }}</div>
+    <div class="acoes">{{ copiar() }}{{ compartilhar(j.nome ~ ": " ~ j.n ~ (" selo" if j.n == 1 else " selos") ~ " da @CifutBR") }}</div>
   </div>
 </div>
 

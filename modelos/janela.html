@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_pecas.html" import medalha, linha_do_tempo, copiar, compartilhar with context %}
+{% block conteudo %}
+<div class="ficha">
+  {{ medalha(jn.selo, "m-xg") }}
+  <div>
+    <p class="sobre-t">Janela de transferências</p>
+    <h1>{{ jn.ano }} · {{ jn.janela }}ª janela</h1>
+    <p class="sub">{{ jn.n }} {{ "selo" if jn.n == 1 else "selos" }} da CifutBR para {{ jn.jogadores }} {{ "jogador" if jn.jogadores == 1 else "jogadores" }}.</p>
+    <div class="contagem">{% for nv, q in jn.contagem %}<a class="tag s-{{ nv }}" href="{{ r }}selos/?selo={{ nv }}&ano={{ jn.ano }}&janela={{ jn.janela }}">{{ q }} {{ niveis[nv][3] }}</a>{% endfor %}</div>
+    <div class="acoes">{{ copiar() }}{{ compartilhar(jn.nome|capitalize ~ ": " ~ jn.n ~ " selos da @CifutBR") }}</div>
+  </div>
+</div>
+
+<nav class="vizinhas" aria-label="Outras janelas">
+  {% if jn.anterior %}<a href="{{ r }}janela/{{ jn.anterior.slug }}/"><small>← Anterior</small><b>{{ jn.anterior.ano }} · {{ jn.anterior.janela }}ª</b></a>{% else %}<span></span>{% endif %}
+  {% if jn.proxima %}<a class="prox" href="{{ r }}janela/{{ jn.proxima.slug }}/"><small>Próxima →</small><b>{{ jn.proxima.ano }} · {{ jn.proxima.janela }}ª</b></a>{% endif %}
+</nav>
+
+{% if jn.destaques %}
+<section>
+  <h2>Destaques da janela</h2>
+  <ul class="destaques">
+    {% for p in jn.destaques %}
+    <li><a href="{{ r }}jogador/{{ p.jogador_slug }}/">
+      {{ medalha(p.selo, "m-m") }}
+      <span><b>{{ p.jogador }}</b><small>{{ p.origem }} → {{ p.destino }}</small></span>
+    </a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section>
+  <h2>Clubes que mais apareceram como destino</h2>
+  <ul class="ranking">
+    {% for nome, s, q in jn.destinos %}
+    <li><a href="{{ r }}clube/{{ s }}/">{{ nome }}</a>
+      <span class="pilha" style="width:{{ (q / jn.destinos[0][2] * 100)|round(1) }}%"><i style="flex:1;background:linear-gradient(90deg,var(--am),var(--vd))"></i></span>
+      <b>{{ q }}</b></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h2>Todos os selos da janela</h2>
+  <p class="sub" style="margin:-4px 0 14px">Do mais recente para o mais antigo.</p>
+  <div class="painel">{{ linha_do_tempo(posts, r, true, false) }}</div>
+</section>
+{% endblock %}
