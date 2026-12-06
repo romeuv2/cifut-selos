@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ titulo }}{% if titulo != "Selo CifutBR" %} · Selo CifutBR{% endif %}</title>
+<meta name="description" content="{{ descricao }}">
+<meta property="og:title" content="{{ titulo }}">
+<meta property="og:description" content="{{ descricao }}">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{{ r }}assets/site.css?v={{ versao }}">
+</head>
+<body>
+{{ sprite|safe }}
+<div class="faixa" aria-hidden="true"></div>
+<div class="fundo" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="topo">
+    <a class="marca" href="{{ r }}"><svg class="m" aria-hidden="true"><use href="#m-ouro"/></svg><b>SELO CIFUTBR</b></a>
+    <nav class="nav" aria-label="Menu">
+      {% for href, nome in menu %}<a href="{{ r }}{{ href }}"{% if href == atual %} aria-current="page"{% endif %}>{{ nome }}</a>{% endfor %}
+    </nav>
+  </header>
+  <main>
+{% block conteudo %}{% endblock %}
+  </main>
+  <footer class="rodape">
+    <span>Selos publicados por <a href="https://x.com/CifutBR">@CifutBR</a> no X.</span>
+    <span>Atualizado em {{ atualizado }}</span>
+  </footer>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

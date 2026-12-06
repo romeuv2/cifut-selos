@@ -1,0 +1,42 @@
+{# Peças reutilizadas em várias páginas #}
+
+{% macro medalha(nivel, tam="") -%}
+<svg class="m {{ tam }}" role="img" aria-label="{{ niveis[nivel][3] }}"><use href="#m-{{ nivel }}"/></svg>
+{%- endmacro %}
+
+{% macro tag(nivel) -%}
+<span class="tag s-{{ nivel }}">{{ niveis[nivel][3] }}</span>
+{%- endmacro %}
+
+{% macro clube(nome, s, r) -%}
+<a href="{{ r }}clube/{{ s }}/">{{ nome }}</a>
+{%- endmacro %}
+
+{# Um post: medalha + origem → destino + janela/ano + "Ver post" #}
+{% macro post(p, r, com_jogador=false) -%}
+<li class="post">
+  {{ medalha(p.selo) }}
+  <div>
+    {% if com_jogador %}<a class="quem" href="{{ r }}jogador/{{ p.jogador_slug }}/">{{ p.jogador }}</a>{% endif %}
+    <div class="rota">
+      <span class="de">{% for nome in p.origem.split("/") %}{{ clube(nome, p.origem_slugs[loop.index0], r) }}{% if not loop.last %}/{% endif %}{% endfor %}</span>
+      <span class="seta" aria-label="para">→</span>
+      {{ clube(p.destino, p.destino_slug, r) }}
+    </div>
+    <div class="meta">{{ tag(p.selo) }}<span>{{ p.janela }}ª janela de {{ p.ano }}</span></div>
+  </div>
+  {% if p.post %}<a class="btn" href="{{ p.post }}" target="_blank" rel="noopener">Ver post ↗</a>{% endif %}
+</li>
+{%- endmacro %}
+
+{# Lista de posts agrupada por ano + janela #}
+{% macro linha_do_tempo(posts, r, com_jogador=false) -%}
+<div class="tempo">
+{% for (ano, janela), grupo in posts|groupby_janela %}
+  <div class="janela">
+    <h3><b>{{ ano }}</b> {{ janela }}ª janela</h3>
+    <ul class="posts">{% for p in grupo %}{{ post(p, r, com_jogador) }}{% endfor %}</ul>
+  </div>
+{% endfor %}
+</div>
+{%- endmacro %}

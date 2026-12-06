@@ -1,0 +1,62 @@
+tipo;errado;certo
+# Linhas que começam com # são ignoradas.
+# tipo = jogador, clube, selo ou diferente (dois nomes parecidos que NÃO são a mesma coisa). "errado" é como está na planilha; "certo" é como deve aparecer no site.
+# Acento, maiúscula, hífen e espaço o script já resolve sozinho: aqui só entram erros de digitação.
+#
+# --- Jogadores (erros de digitação evidentes) ---
+jogador;Claudionho;Claudinho
+jogador;Deivid Washigton;Deivid Washington
+jogador;Edwuin Cetré;Edwin Cetré
+jogador;Esequiel Barco;Ezequiel Barco
+jogador;Gaston Avilla;Gaston Ávila
+jogador;João Kaluss;João Klauss
+jogador;Matko Mijevic;Matko Miljevic
+jogador;Nicoas Fonseca;Nicolas Fonseca
+jogador;Pochetino;Pochettino
+jogador;Diego Valdes;Diego Valdés
+jogador;Diego Valdez;Diego Valdés
+jogador;Allan Lescano;Alan Lescano
+jogador;Felipe Jonathan;Felipe Jonatan
+jogador;Guido Rodrigues;Guido Rodríguez
+jogador;Guido Rodriguez;Guido Rodríguez
+jogador;Luis Araujo;Luiz Araújo
+jogador;Luiz Araujo;Luiz Araújo
+#
+# --- Parecidos, mas são diferentes (o relatório para de perguntar) ---
+diferente;Alan;Allan
+diferente;Alexsander;Alexsandro
+diferente;Alvaro Montero;Álvaro Montoro
+diferente;Anthony;Antony
+diferente;Christian Oliva;Cristian Olivera
+diferente;João Victor;João Vitor
+diferente;Marllon;Marlon
+diferente;Mateusinho;Matheusinho
+diferente;Mayk;Mayke
+diferente;Micael;Michael
+diferente;Juventud;Juventude
+#
+# --- Clubes ---
+clube;Al-Etifaq;Al-Ettifaq
+clube;Altético Mineiro;Atlético Mineiro
+clube;Atlético MG;Atlético Mineiro
+clube;Anderletch;Anderlecht
+clube;Argentino Juniors;Argentinos Juniors
+clube;Dynamo Moskow;Dynamo Moscow
+clube;Fenerbace;Fenerbahçe
+clube;Hoffenhein;Hoffenheim
+clube;Junior Barranquila;Junior Barranquilla
+clube;Juventudfe;Juventude
+clube;Shaktar;Shakhtar
+clube;Shakthar;Shakhtar
+clube;Shakthkar;Shakhtar
+clube;Universidad do Chile;Universidad de Chile
+clube;Olympiakos;Olympiacos
+clube;Nottgm;Nottingham
+clube;Nottm;Nottingham
+clube;America;América Mex
+#
+# --- Selos ---
+# Na planilha: "Não" = sem selo; "Sim" = Selo CifutBR (sem nível). Isso o script já sabe.
+diferente;Breno Lopes;Renzo Lopes
+diferente;Denilson;Edenilson
+diferente;Erick;Erik

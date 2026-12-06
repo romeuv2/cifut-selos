@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_pecas.html" import medalha, linha_do_tempo with context %}
+{% block conteudo %}
+<div class="hero">
+  <h1>Todos os selos da CifutBR</h1>
+  <p class="sub">Busque um jogador e veja cada selo que ele já recebeu, em ordem, com o time de origem e o destino.</p>
+
+  <form class="busca" id="busca" role="search" data-raiz="{{ r }}" autocomplete="off">
+    <label class="vh" for="q">Buscar jogador ou clube</label>
+    <input id="q" type="search" placeholder="Digite o nome de um jogador…" role="combobox"
+           aria-autocomplete="list" aria-expanded="false" aria-controls="sugestoes" enterkeyhint="search">
+    <ul class="sugestoes" id="sugestoes" role="listbox" hidden></ul>
+    <p class="busca-aviso" id="busca-aviso" aria-live="polite"></p>
+  </form>
+
+  <div class="atalhos">
+    <span>Com mais selos:</span>
+    {% for j in mais_selos %}<a href="{{ r }}jogador/{{ j.slug }}/">{{ j.nome }}</a>{% endfor %}
+  </div>
+</div>
+
+<section>
+  <h2>Placar geral</h2>
+  <ul class="resumo">
+    {% for n in ordem %}
+    <li class="s-{{ n }}">{{ medalha(n, "m-m") }}<b>{{ contagem[n] }}</b><span>{{ niveis[n][3] }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="nota">{{ total }} selos dados para {{ n_jogadores }} jogadores, de {{ primeiro_ano }} a {{ ultimo_ano }}. <a href="{{ r }}placar/">Ver o placar completo →</a></p>
+</section>
+
+<section>
+  <h2>Selos mais recentes</h2>
+  <div class="painel">{{ linha_do_tempo(recentes, r, true) }}</div>
+  <p class="nota"><a href="{{ r }}selos/">Ver todos os {{ total }} selos, com filtros →</a></p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ r }}assets/busca.js?v={{ versao }}" defer></script>{% endblock %}
