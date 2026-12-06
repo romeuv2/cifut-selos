@@ -229,39 +229,6 @@ def gera_paginas(registros):
     nc = gera_clubes(env, registros, clubes)
     print(f"  {nj} páginas de jogador e {nc} páginas de clube (com imagem de prévia)")
 
-    # arquivo pequeno só para a busca: [nome, link, nº de selos, melhor selo, último destino]
-    busca = {"jogadores": [[j["nome"], j["slug"], j["n"], j["selo"], j["ultimo"]] for j in jogadores],
-             "clubes": [[c["nome"], c["slug"], c["n"], c["selo"], ""] for c in clubes]}
-    (SITE / "dados" / "busca.json").write_text(
-        json.dumps(busca, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-
-    # página inicial
-    contagem = Counter(r["selo"] for r in registros)
-    anos = [r["ano"] for r in registros if r["ano"]]
-    recentes = list(reversed(registros[-12:]))
-    cartao(SITE / "previa.jpg", "Selo CifutBR", f"{len(registros)} selos para {len(jogadores)} jogadores",
-           "Busque um jogador e veja todos os selos", "diamante", contagem_de(registros))
-    pagina(env, "inicio.html", "", titulo="Selo CifutBR", imagem="previa.jpg",
-           descricao="Busque um jogador e veja todos os selos da CifutBR: contratações, rumores e recomendações.",
-           mais_selos=sorted(jogadores, key=lambda j: (-j["n"], j["nome"]))[:8],
-           contagem=contagem, total=len(registros), n_jogadores=len(jogadores),
-           primeiro_ano=min(anos), ultimo_ano=max(anos), recentes=recentes)
-
-    gera_extras(env, registros, jogadores, clubes, contagem, anos)
-
-    nj = gera_jogadores(env, registros)
-    nc = gera_clubes(env, registros, clubes)
-    print(f"  {nj} páginas de jogador e {nc} páginas de clube (com imagem de prévia)")
-
-    # guia visual (etapa 2) - página de teste
-    exemplo = [dict(r) for r in registros if r["jogador_slug"] == "arthur"]
-    if exemplo:
-        exemplo[-1]["post"] = "https://x.com/CifutBR"  # só para mostrar o botão
-    mistura = [r for r in registros if r["selo"] == "diamante"][:3] + [r for r in registros if r["selo"] == "cifut"][:2]
-    mistura.sort(key=lambda r: (r["ano"], r["janela"], r["ordem"]))
-    pagina(env, "guia.html", "guia-visual/", titulo="Guia visual", descricao="Medalhas e blocos do site.",
-           exemplo=exemplo, exemplo_nome="Arthur", mistura=mistura)
-
 
 def escreve_relatorio(registros, rel):
     L = [f"# Relatório da planilha\n",
